@@ -2,6 +2,8 @@
 import { ELEMENT_COLORS, PALETTE } from '../core/config.ts';
 import {
   BODY_HALF,
+  BODY_NO_FLIPPER,
+  BODY_NO_FLIPPER_FROM,
   BODY_TOP,
   BOOK,
   EYE,
@@ -133,7 +135,14 @@ export function createMage(pose: MagePose, frame: number, blink: boolean): HTMLC
   const x = MAGE.origin.x + l.lean;
   const y = MAGE.origin.y + l.hop;
 
-  paint(ctx, symmetric(BODY_HALF), COLORS, x, y + BODY_TOP);
+  const body = symmetric(BODY_HALF);
+  if (l.raised) {
+    BODY_NO_FLIPPER.forEach((half, i) => {
+      const row = BODY_NO_FLIPPER_FROM + i;
+      body[row] = BODY_HALF[row] + [...half].reverse().join('');
+    });
+  }
+  paint(ctx, body, COLORS, x, y + BODY_TOP);
   const eye = EYES[l.eyes];
   paint(ctx, eye, COLORS, x + EYE.left, y + EYE.y + Math.min(l.nod, 1));
   paint(ctx, eye, COLORS, x + EYE.right, y + EYE.y + Math.min(l.nod, 1), true);
