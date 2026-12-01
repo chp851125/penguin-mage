@@ -11,9 +11,9 @@ import {
 import { drawCrystalBall } from './crystalBall.ts';
 import type { Effects } from './effects.ts';
 import {
-  MAGE_AT,
   drawBackground,
   drawBoard,
+  drawGameMage,
   drawMage,
   drawNextPair,
   drawSprite,
@@ -108,8 +108,7 @@ function drawScreen(ctx: CanvasRenderingContext2D, app: Readonly<App>, effects: 
   }
   drawHud(ctx, game);
   drawCrystalBall(ctx, game, effects.time);
-  // 遊戲中左右翻轉，讓下一對元素珠顯示在左側
-  drawMage(ctx, effects, game.status, MAGE_AT.x, MAGE_AT.y, 1, true);
+  drawGameMage(ctx, effects, game.status);
   drawNextPair(ctx, game, effects);
   drawBoard(ctx, game, effects);
   effects.draw(ctx);
