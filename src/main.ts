@@ -1,8 +1,9 @@
 import { AudioDirector } from './audio/director.ts';
 import { LOOP } from './core/config.ts';
 import { Keyboard } from './input/keyboard.ts';
+import { Mouse } from './input/mouse.ts';
 import { Effects } from './render/effects.ts';
-import { drawApp } from './render/screens.ts';
+import { clickTargets, drawApp } from './render/screens.ts';
 import { fitCanvas } from './render/viewport.ts';
 import './style.css';
 import { App } from './ui/app.ts';
@@ -26,6 +27,27 @@ const keyboard = new Keyboard(window, {
     app.pause();
     dispatch();
     audio.sync(app);
+  },
+});
+
+/** 滑鼠位置上的可點區域 */
+function targetAt(x: number, y: number) {
+  return clickTargets(app, effects).find(
+    (t) => x >= t.x && x < t.x + t.width && y >= t.y && y < t.y + t.height,
+  );
+}
+
+const mouse = new Mouse(canvas, {
+  click: (x, y) => {
+    audio.unlock();
+    const hit = targetAt(x, y);
+    if (!hit) return;
+    app.click(hit.action);
+    audio.sync(app);
+    dispatch();
+  },
+  move: (x, y) => {
+    canvas.style.cursor = targetAt(x, y) ? 'pointer' : 'default';
   },
 });
 
@@ -65,6 +87,7 @@ requestAnimationFrame(frame);
 if (import.meta.hot) {
   import.meta.hot.dispose(() => {
     keyboard.dispose();
+    mouse.dispose();
     audio.dispose();
   });
   import.meta.hot.accept(() => location.reload());

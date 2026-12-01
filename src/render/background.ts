@@ -42,7 +42,7 @@ export function createBackground(scene: Scene): HTMLCanvasElement {
   }
 
   // 彎月
-  const moon = scene === 'title' ? { x: 290, y: 26 } : { x: 22, y: 100 };
+  const moon = scene === 'title' ? { x: 290, y: 26 } : { x: 24, y: 184 };
   for (let y = -9; y <= 9; y++) {
     for (let x = -9; x <= 9; x++) {
       if (Math.hypot(x, y) <= 9 && Math.hypot(x - 5, y + 3) > 8) {
@@ -64,7 +64,7 @@ export function createBackground(scene: Scene): HTMLCanvasElement {
   ridge(238, 18, 30, 52, PALETTE.ink);
 
   const circle =
-    scene === 'title' ? { x: 56, y: 160, rx: 48, ry: 11 } : { x: 54, y: 199, rx: 42, ry: 10 };
+    scene === 'title' ? { x: 56, y: 160, rx: 48, ry: 11 } : { x: 56, y: 52, rx: 42, ry: 10 };
   drawMagicCircle(dot, circle.x, circle.y, circle.rx, circle.ry);
   return canvas;
 }

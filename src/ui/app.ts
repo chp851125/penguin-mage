@@ -18,6 +18,15 @@ export const OVERLAY_OPTIONS: Record<OverlayStatus, readonly [string, string]> =
   gameOver: ['再來一次', '回到選單'],
 };
 
+/** 滑鼠可點選的操作 */
+export type ClickAction =
+  | { type: 'row'; row: number }
+  | { type: 'level'; step: -1 | 1 }
+  | { type: 'speed'; speed: Speed }
+  | { type: 'music'; music: number }
+  | { type: 'start' }
+  | { type: 'overlay'; choice: number };
+
 /**
  * 選單與畫面切換。game 為 null 時顯示標題選單。
  * 所有狀態（含最高分）只存在記憶體。
@@ -41,6 +50,25 @@ export class App {
     else if (!this.game) this.handleMenu(command);
     else if (this.game.status === 'playing') this.handlePlaying(this.game, command);
     else this.handleOverlay(this.game, this.game.status, command);
+  }
+
+  click(action: ClickAction): void {
+    if (action.type === 'overlay') {
+      if (!this.game || this.game.status === 'playing') return;
+      this.overlayChoice = action.choice;
+      this.handle('confirm');
+      return;
+    }
+    if (this.game) return;
+    if (action.type === 'row') {
+      this.menuRow = action.row;
+      return;
+    }
+    this.menuRow = MENU_ROWS.indexOf(action.type);
+    if (action.type === 'level') this.adjust(action.step);
+    else if (action.type === 'speed') this.speed = action.speed;
+    else if (action.type === 'music') this.music = action.music;
+    else this.start();
   }
 
   pause(): void {
@@ -90,7 +118,7 @@ export class App {
     if (command === 'left') game.move(-1);
     else if (command === 'right') game.move(1);
     else if (command === 'rotateCcw') game.rotate('ccw');
-    else if (command === 'rotateCw') game.rotate('cw');
+    else if (command === 'rotateCw' || command === 'up') game.rotate('cw');
     else if (command === 'pause') this.pause();
   }
 

@@ -15,11 +15,11 @@ const BLINK = 0.08;
 const IDLE_FRAME = 0.45;
 
 /** 遊戲中企鵝法師（畫布左上角）的位置 */
-export const MAGE_AT = { x: 23, y: 153 } as const;
+export const MAGE_AT = { x: 22, y: 6 } as const;
 
-/** 下一對元素珠懸浮在魔法書上方的位置 */
+/** 下一對元素珠懸浮在魔法書上方的位置（遊戲中企鵝左右翻轉，故在左側） */
 const PREVIEW_AT = {
-  x: MAGE_AT.x + MAGE.origin.x + MAGE.preview.x,
+  x: MAGE_AT.x + MAGE.width - (MAGE.origin.x + MAGE.preview.x) - 2 * CELL,
   y: MAGE_AT.y + MAGE.origin.y + MAGE.preview.y,
 } as const;
 
@@ -44,6 +44,7 @@ export function drawMage(
   x: number,
   y: number,
   scale = 1,
+  mirror = false,
 ): void {
   const { time, sinceSpawn } = effects;
   const blink = time % 3.2 < 0.14;
@@ -57,7 +58,15 @@ export function drawMage(
     const frame = Math.floor(sinceSpawn / CAST.frame);
     id = { kind: 'mage', pose: 'cast', frame, blink: false };
   }
-  drawSprite(ctx, id, x, y, scale);
+  if (!mirror) {
+    drawSprite(ctx, id, x, y, scale);
+    return;
+  }
+  ctx.save();
+  ctx.translate(x + MAGE.width * scale, y);
+  ctx.scale(-1, 1);
+  drawSprite(ctx, id, 0, 0, scale);
+  ctx.restore();
 }
 
 /** 浮在魔法書上方的下一對元素珠；施法飛行期間暫不顯示 */

@@ -35,6 +35,16 @@ export const BODY_HALF = [
   '.....KKKKKKK....',
 ];
 
+/** 舉起右翅膀時取代身體右側的列（左半寫法，鏡射後使用）：去掉垂下的翅膀 */
+export const BODY_NO_FLIPPER_FROM = 16;
+export const BODY_NO_FLIPPER = [
+  '.....KbBBWWWWWWW',
+  '.....KbBWWWWWWWW',
+  '.....KbBWWWWWWWW',
+  '.....KbBWWWWWWWW',
+  '.....KbBWWWWWWWW',
+];
+
 /** 寬邊尖帽：紅帽帶、白羽毛、金色星星 */
 export const HAT = [
   '...............bb',

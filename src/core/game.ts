@@ -41,6 +41,8 @@ export class Game {
   pairsDropped = 0;
 
   private softDrop = false;
+  /** 出現新元素珠對時 ↓ 仍按著：放開再按之前不加速 */
+  private softDropBlocked = false;
   /** 本次動作（含連鎖）已消除的怪物數 */
   private combo = 0;
   private readonly rng: Rng;
@@ -80,6 +82,7 @@ export class Game {
 
   setSoftDrop(on: boolean): void {
     this.softDrop = on;
+    if (!on) this.softDropBlocked = false;
   }
 
   update(dt: number): void {
@@ -121,6 +124,7 @@ export class Game {
     this.phase = 'falling';
     this.timer = 0;
     this.combo = 0;
+    this.softDropBlocked = this.softDrop;
     if (fits(this.board, pair)) {
       this.active = pair;
     } else {
@@ -132,7 +136,8 @@ export class Game {
   private updateFalling(dt: number): void {
     if (!this.active) return;
     const normal = fallInterval(this.speed, this.pairsDropped);
-    const interval = this.softDrop ? Math.min(TIMING.softDropInterval, normal) : normal;
+    const fast = this.softDrop && !this.softDropBlocked;
+    const interval = fast ? Math.min(TIMING.softDropInterval, normal) : normal;
     if (this.timer < interval) return;
     // 一次最多走一格，避免剛按下加速時瞬間跳好幾格
     this.timer = Math.min(this.timer - interval, dt);
