@@ -7,6 +7,7 @@ import {
   type App,
   type OverlayStatus,
 } from '../ui/app.ts';
+import { drawCrystalBall } from './crystalBall.ts';
 import type { Effects } from './effects.ts';
 import {
   MAGE_AT,
@@ -42,6 +43,7 @@ function drawScreen(ctx: CanvasRenderingContext2D, app: Readonly<App>, effects: 
     return;
   }
   drawHud(ctx, game);
+  drawCrystalBall(ctx, game, effects.time);
   drawMage(ctx, effects, game.status, MAGE_AT.x, MAGE_AT.y);
   drawNextPair(ctx, game, effects);
   drawBoard(ctx, game, effects);

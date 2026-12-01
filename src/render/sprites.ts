@@ -2,6 +2,7 @@ import { BOARD, ELEMENT_SHADES, LAYOUT, PALETTE } from '../core/config.ts';
 import type { Element, Link } from '../core/types.ts';
 import { BEAM, CRYSTAL_CAP, GLINT, PILLAR } from './art/barrier.ts';
 import { createBackground, type Scene } from './background.ts';
+import { createBall, createShine } from './art/crystalBall.ts';
 import { DEATHS, MONSTERS } from './art/monsters.ts';
 import { BURST, ORB, ORB_LINKS } from './art/orbs.ts';
 import { createMage, type MagePose } from './mageSprite.ts';
@@ -19,7 +20,11 @@ export type SpriteId =
   | { kind: 'barrier' }
   | { kind: 'mage'; pose: MagePose; frame: number; blink: boolean }
   | { kind: 'background'; scene: Scene }
-  | { kind: 'glint' };
+  | { kind: 'glint' }
+  /** 水晶球本體、玻璃反光，以及倒下的大怪物 */
+  | { kind: 'crystalBall' }
+  | { kind: 'crystalShine' }
+  | { kind: 'defeated'; element: Element };
 
 /** 結界外框超出盤面的寬度 */
 export const FRAME = { x: 10, y: 10 } as const;
@@ -65,6 +70,12 @@ function createSprite(id: SpriteId): HTMLCanvasElement {
       return createMage(id.pose, id.frame, id.blink);
     case 'background':
       return createBackground(id.scene);
+    case 'crystalBall':
+      return createBall();
+    case 'crystalShine':
+      return createShine();
+    case 'defeated':
+      return createDefeated(id.element);
     case 'glint':
       return fromRows(GLINT, { W: PALETTE.white });
   }
@@ -79,6 +90,22 @@ function createOrb(element: Element, link: Link): HTMLCanvasElement {
     ctx.fillStyle = ELEMENT_SHADES[element].dark;
     ctx.fillRect(x, y, width, height);
   }
+  return canvas;
+}
+
+/** 倒下的怪物：打叉的雙眼、整隻翻過來、顏色變淡 */
+function createDefeated(element: Element): HTMLCanvasElement {
+  const [upright, face] = createCanvas(LAYOUT.cellSize, LAYOUT.cellSize);
+  const palette = elementPalette(element);
+  paint(face, MONSTERS[element][0], palette);
+  face.fillStyle = ELEMENT_SHADES[element].base;
+  face.fillRect(2, 6, 8, 3);
+  for (const x of [2, 7]) paint(face, ['K.K', '.K.', 'K.K'], palette, x, 6);
+  const [canvas, ctx] = createCanvas(LAYOUT.cellSize, LAYOUT.cellSize);
+  ctx.globalAlpha = 0.6;
+  ctx.translate(0, LAYOUT.cellSize);
+  ctx.scale(1, -1);
+  ctx.drawImage(upright, 0, 0);
   return canvas;
 }
 
