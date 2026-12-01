@@ -74,8 +74,8 @@ export const MONSTER_AREA = {
 
 export const SPEEDS = {
   low: { label: '低', fallInterval: 1.0, scoreMultiplier: 1 },
-  medium: { label: '中', fallInterval: 0.45, scoreMultiplier: 2 },
-  high: { label: '高', fallInterval: 0.25, scoreMultiplier: 3 },
+  medium: { label: '中', fallInterval: 0.7, scoreMultiplier: 2 },
+  high: { label: '高', fallInterval: 0.45, scoreMultiplier: 3 },
 } as const;
 
 export const SPEED_ORDER = ['low', 'medium', 'high'] as const;

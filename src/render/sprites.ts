@@ -5,7 +5,7 @@ import { createBackground, type Scene } from './background.ts';
 import { createBall, createShine } from './art/crystalBall.ts';
 import { DEATHS, MONSTERS } from './art/monsters.ts';
 import { BURST, ORB, ORB_LINKS } from './art/orbs.ts';
-import { createMage, type MagePose } from './mageSprite.ts';
+import { createMage, createMageIcon, type MagePose } from './mageSprite.ts';
 import { createCanvas, fromRows, paint, type Palette } from './pixel.ts';
 
 /** 精靈註冊表：繪製端取得圖像的唯一入口 */
@@ -20,6 +20,8 @@ export type SpriteId =
   | { kind: 'barrier' }
   | { kind: 'mage'; pose: MagePose; frame: number; blink: boolean }
   | { kind: 'background'; scene: Scene }
+  /** 網頁分頁圖示 */
+  | { kind: 'icon' }
   | { kind: 'glint' }
   /** 水晶球本體、玻璃反光，以及倒下的大怪物 */
   | { kind: 'crystalBall' }
@@ -70,6 +72,8 @@ function createSprite(id: SpriteId): HTMLCanvasElement {
       return createMage(id.pose, id.frame, id.blink);
     case 'background':
       return createBackground(id.scene);
+    case 'icon':
+      return createMageIcon();
     case 'crystalBall':
       return createBall();
     case 'crystalShine':

@@ -129,6 +129,18 @@ function layout(pose: MagePose, frame: number, blink: boolean): Layout {
   }
 }
 
+/** 分頁圖示：只取帽子、臉與圍巾上緣的正方形大頭照 */
+export function createMageIcon(): HTMLCanvasElement {
+  const size = 32;
+  const [canvas, ctx] = createCanvas(size, size);
+  paint(ctx, symmetric(BODY_HALF), COLORS, 0, BODY_TOP);
+  paint(ctx, EYES.open, COLORS, EYE.left, EYE.y);
+  paint(ctx, EYES.open, COLORS, EYE.right, EYE.y, true);
+  paint(ctx, SCARF[0], COLORS, 0, SCARF_TOP);
+  paint(ctx, HAT, COLORS);
+  return canvas;
+}
+
 export function createMage(pose: MagePose, frame: number, blink: boolean): HTMLCanvasElement {
   const [canvas, ctx] = createCanvas(MAGE.width, MAGE.height);
   const l = layout(pose, frame, blink);

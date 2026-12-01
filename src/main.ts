@@ -4,6 +4,7 @@ import { Keyboard } from './input/keyboard.ts';
 import { Mouse } from './input/mouse.ts';
 import { Effects } from './render/effects.ts';
 import { clickTargets, drawApp } from './render/screens.ts';
+import { getSprite } from './render/sprites.ts';
 import { fitCanvas } from './render/viewport.ts';
 import './style.css';
 import { App } from './ui/app.ts';
@@ -11,6 +12,10 @@ import { EventWatcher } from './ui/events.ts';
 
 const canvas = document.querySelector<HTMLCanvasElement>('#screen')!;
 const ctx = canvas.getContext('2d')!;
+// 分頁圖示也由程式產生
+document.querySelector<HTMLLinkElement>('link[rel="icon"]')!.href = getSprite({
+  kind: 'icon',
+}).toDataURL('image/png');
 const app = new App();
 const effects = new Effects();
 const watcher = new EventWatcher();
