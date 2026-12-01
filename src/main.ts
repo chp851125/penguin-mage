@@ -1,44 +1,39 @@
 import { LOOP } from './core/config.ts';
-import { Game } from './core/game.ts';
 import { Keyboard } from './input/keyboard.ts';
-import { clearScreen, drawBoard } from './render/renderer.ts';
+import { drawApp } from './render/screens.ts';
 import { fitCanvas } from './render/viewport.ts';
 import './style.css';
+import { App } from './ui/app.ts';
 
 const canvas = document.querySelector<HTMLCanvasElement>('#screen')!;
 const ctx = canvas.getContext('2d')!;
-const game = new Game(0, 'medium');
-
+const app = new App();
 const keyboard = new Keyboard(window, {
-  command: (command) => {
-    if (command === 'left') game.move(-1);
-    else if (command === 'right') game.move(1);
-    else if (command === 'rotateCcw') game.rotate('ccw');
-    else if (command === 'rotateCw') game.rotate('cw');
-    else if (command === 'pause') {
-      if (game.status === 'paused') game.resume();
-      else game.pause();
-    }
-  },
-  blur: () => game.pause(),
+  command: (command) => app.handle(command),
+  blur: () => app.pause(),
 });
 
 let last = performance.now();
 let pending = 0;
 
+/** 整個遊戲唯一的迴圈 */
 function frame(now: number) {
-  pending += Math.min((now - last) / 1000, LOOP.maxFrameTime);
+  pending += Math.min(Math.max(now - last, 0) / 1000, LOOP.maxFrameTime);
   last = now;
   while (pending >= LOOP.step) {
     keyboard.update(LOOP.step);
-    game.setSoftDrop(keyboard.isDown('down'));
-    game.update(LOOP.step);
+    app.update(LOOP.step, keyboard.isDown('down'));
     pending -= LOOP.step;
   }
   fitCanvas(canvas, ctx);
-  clearScreen(ctx);
-  drawBoard(ctx, game);
+  drawApp(ctx, app);
   requestAnimationFrame(frame);
 }
 
 requestAnimationFrame(frame);
+
+// 開發時熱更新：停掉舊的監聽，改以整頁重新載入避免迴圈重複
+if (import.meta.hot) {
+  import.meta.hot.dispose(() => keyboard.dispose());
+  import.meta.hot.accept(() => location.reload());
+}

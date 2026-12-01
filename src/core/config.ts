@@ -72,6 +72,8 @@ export const TIMING = {
   clearDelay: 0.4,
   /** 消除後與連鎖中，每掉一格的間隔 */
   settleInterval: 0.14,
+  /** 過關或失敗後，多久內忽略確認鍵 */
+  resultInputDelay: 0.5,
 } as const;
 
 export const SCORING = {
