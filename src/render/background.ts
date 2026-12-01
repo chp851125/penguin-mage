@@ -42,7 +42,7 @@ export function createBackground(scene: Scene): HTMLCanvasElement {
   }
 
   // 彎月
-  const moon = scene === 'title' ? { x: 290, y: 26 } : { x: 298, y: 82 };
+  const moon = scene === 'title' ? { x: 290, y: 26 } : { x: 304, y: 16 };
   for (let y = -9; y <= 9; y++) {
     for (let x = -9; x <= 9; x++) {
       if (Math.hypot(x, y) <= 9 && Math.hypot(x - 5, y + 3) > 8) {
