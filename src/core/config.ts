@@ -87,3 +87,12 @@ export const INPUT = {
   /** 連續移動的間隔 */
   repeatInterval: 0.06,
 } as const;
+
+/** 固定邏輯解析度（畫面以此座標繪製，再整數倍放大） */
+export const SCREEN = { width: 256, height: 240 } as const;
+
+/** 盤面一格的邏輯像素大小，以及盤面左上角位置 */
+export const LAYOUT = { cellSize: 12, boardX: 80, boardY: 32 } as const;
+
+/** 邏輯更新的固定步長，以及單一畫格最多補算的時間 */
+export const LOOP = { step: 1 / 60, maxFrameTime: 0.1 } as const;
