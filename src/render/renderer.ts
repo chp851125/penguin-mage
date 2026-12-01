@@ -14,13 +14,27 @@ const BLINK = 0.08;
 /** 怪物待機動畫每格秒數 */
 const IDLE_FRAME = 0.45;
 
-/** 遊戲中企鵝法師（畫布左上角）的位置 */
-export const MAGE_AT = { x: 242, y: 22 } as const;
+/** 遊戲中企鵝法師的放大倍率（實際值見 drawGameMage） */
+const MAGE_SCALE = 1.25;
+/** 放大時固定不動的基準點：local 為精靈內（翻轉後）座標，screen 為畫面座標 */
+const MAGE_ANCHOR = { local: { x: 34, y: 40 }, screen: { x: 268, y: 62 } } as const;
+
+/** 依倍率回推遊戲中企鵝法師畫布左上角的位置 */
+function mageAt(scale: number): { x: number; y: number } {
+  return {
+    x: Math.round(MAGE_ANCHOR.screen.x - MAGE_ANCHOR.local.x * scale),
+    y: Math.round(MAGE_ANCHOR.screen.y - MAGE_ANCHOR.local.y * scale),
+  };
+}
 
 /** 下一對元素珠懸浮在魔法書上方的位置（遊戲中企鵝左右翻轉，故在靠結界的左側） */
 const PREVIEW_AT = {
-  x: MAGE_AT.x + MAGE.width - (MAGE.origin.x + MAGE.preview.x) - 2 * CELL,
-  y: MAGE_AT.y + MAGE.origin.y + MAGE.preview.y,
+  x: Math.round(
+    mageAt(MAGE_SCALE).x + (MAGE.width - (MAGE.origin.x + MAGE.preview.x)) * MAGE_SCALE - 2 * CELL,
+  ),
+  y: Math.round(
+    mageAt(MAGE_SCALE).y + (MAGE.origin.y + MAGE.preview.y + CELL / 2) * MAGE_SCALE - CELL / 2,
+  ),
 } as const;
 
 export function drawBackground(ctx: CanvasRenderingContext2D, scene: Scene, time: number): void {
@@ -67,6 +81,19 @@ export function drawMage(
   ctx.scale(-1, 1);
   drawSprite(ctx, id, 0, 0, scale);
   ctx.restore();
+}
+
+/** 遊戲中的企鵝法師：左右翻轉，讓下一對元素珠顯示在左側 */
+export function drawGameMage(
+  ctx: CanvasRenderingContext2D,
+  effects: Effects,
+  status: Game['status'],
+): void {
+  // 讓每個美術像素佔整數個螢幕像素，放大後仍保持銳利
+  const pixels = ctx.getTransform().a;
+  const scale = Math.round(pixels * MAGE_SCALE) / pixels;
+  const { x, y } = mageAt(scale);
+  drawMage(ctx, effects, status, x, y, scale, true);
 }
 
 /** 浮在魔法書上方的下一對元素珠；施法飛行期間暫不顯示 */

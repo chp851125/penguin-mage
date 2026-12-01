@@ -64,7 +64,7 @@ export function createBackground(scene: Scene): HTMLCanvasElement {
   ridge(238, 18, 30, 52, PALETTE.ink);
 
   const circle =
-    scene === 'title' ? { x: 56, y: 160, rx: 48, ry: 11 } : { x: 276, y: 68, rx: 42, ry: 10 };
+    scene === 'title' ? { x: 56, y: 160, rx: 48, ry: 11 } : { x: 268, y: 68, rx: 42, ry: 10 };
   drawMagicCircle(dot, circle.x, circle.y, circle.rx, circle.ry);
   return canvas;
 }
