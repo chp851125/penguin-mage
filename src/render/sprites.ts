@@ -65,13 +65,13 @@ function paintDisc(ctx: CanvasRenderingContext2D, color: string, inner: number, 
 
 /** 暫時的相連標示：從圓心往另一顆方向畫細深色線，兩顆合起來成為一條線 */
 function paintLink(ctx: CanvasRenderingContext2D, link: Exclude<Link, null>) {
-  const mid = SIZE / 2 - 1;
+  const mid = SIZE / 2;
   ctx.fillStyle = UI_COLORS.outline;
   const rects = {
-    left: [0, mid, SIZE / 2 + 1, 2],
-    right: [mid, mid, SIZE / 2 + 1, 2],
-    up: [mid, 0, 2, SIZE / 2 + 1],
-    down: [mid, mid, 2, SIZE / 2 + 1],
+    left: [0, mid, mid + 1, 1],
+    right: [mid, mid, mid, 1],
+    up: [mid, 0, 1, mid + 1],
+    down: [mid, mid, 1, mid],
   } as const;
   const [x, y, w, h] = rects[link];
   ctx.fillRect(x, y, w, h);
