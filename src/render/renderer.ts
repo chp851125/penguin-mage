@@ -15,9 +15,9 @@ const BLINK = 0.08;
 const IDLE_FRAME = 0.45;
 
 /** 遊戲中企鵝法師（畫布左上角）的位置 */
-export const MAGE_AT = { x: 22, y: 6 } as const;
+export const MAGE_AT = { x: 242, y: 6 } as const;
 
-/** 下一對元素珠懸浮在魔法書上方的位置（遊戲中企鵝左右翻轉，故在左側） */
+/** 下一對元素珠懸浮在魔法書上方的位置（遊戲中企鵝左右翻轉，故在靠結界的左側） */
 const PREVIEW_AT = {
   x: MAGE_AT.x + MAGE.width - (MAGE.origin.x + MAGE.preview.x) - 2 * CELL,
   y: MAGE_AT.y + MAGE.origin.y + MAGE.preview.y,
