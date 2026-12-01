@@ -22,7 +22,6 @@ import { drawText, textWidth } from './text.ts';
 
 const CENTER = SCREEN.width / 2;
 const LEFT_PANEL = 52;
-const RIGHT_PANEL = 268;
 
 /** 選單各列的垂直中心 */
 const MENU_Y = { level: 74, speed: 96, music: 118, start: 146 } as const;
@@ -167,11 +166,11 @@ function drawMenu(ctx: CanvasRenderingContext2D, app: Readonly<App>, effects: Ef
 }
 
 function drawHud(ctx: CanvasRenderingContext2D, game: Game): void {
-  // 左上角留給企鵝法師
-  stat(ctx, '分數', String(game.score), LEFT_PANEL, 78);
-  stat(ctx, '關卡', String(game.level), LEFT_PANEL, 118);
-  stat(ctx, '速度', SPEEDS[game.speed].label, RIGHT_PANEL, 14);
-  stat(ctx, '怪物', String(game.monstersLeft), RIGHT_PANEL, 54);
+  // 右上角留給企鵝法師，資訊欄全部排在左側
+  stat(ctx, '分數', String(game.score), LEFT_PANEL, 14);
+  stat(ctx, '關卡', String(game.level), LEFT_PANEL, 54);
+  stat(ctx, '速度', SPEEDS[game.speed].label, LEFT_PANEL, 94);
+  stat(ctx, '怪物', String(game.monstersLeft), LEFT_PANEL, 134);
 }
 
 function drawOverlay(
