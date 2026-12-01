@@ -2,7 +2,14 @@ import { ELEMENTS, SCREEN, SPEEDS, SPEED_ORDER, TIMING, UI_COLORS } from '../cor
 import type { Game } from '../core/game.ts';
 import { MENU_ROWS, OVERLAY_OPTIONS, type App, type OverlayStatus } from '../ui/app.ts';
 import type { Effects } from './effects.ts';
-import { clearScreen, drawBoard, drawPreview, drawSprite } from './renderer.ts';
+import {
+  MAGE_AT,
+  drawBackground,
+  drawBoard,
+  drawMage,
+  drawNextPair,
+  drawSprite,
+} from './renderer.ts';
 import { drawText } from './text.ts';
 
 const CENTER = SCREEN.width / 2;
@@ -17,14 +24,16 @@ const OVERLAY_TITLES: Record<OverlayStatus, string> = {
 
 /** 依目前狀態繪製整個畫面；只讀取狀態，不做任何修改 */
 export function drawApp(ctx: CanvasRenderingContext2D, app: Readonly<App>, effects: Effects): void {
-  clearScreen(ctx);
   const game = app.game;
+  drawBackground(ctx, game ? 'game' : 'title', effects.time);
   if (!game) {
     drawMenu(ctx, app, effects);
     return;
   }
-  drawBoard(ctx, game, effects);
   drawHud(ctx, game);
+  drawMage(ctx, effects, game.status, MAGE_AT.x, MAGE_AT.y);
+  drawNextPair(ctx, game, effects);
+  drawBoard(ctx, game, effects);
   effects.draw(ctx);
   effects.drawFlash(ctx);
   if (game.status === 'paused') drawOverlay(ctx, app, game, game.status);
@@ -37,9 +46,12 @@ export function drawApp(ctx: CanvasRenderingContext2D, app: Readonly<App>, effec
 function drawMenu(ctx: CanvasRenderingContext2D, app: Readonly<App>, effects: Effects): void {
   drawText(ctx, '企鵝法師', CENTER, 22, { scale: 2, color: UI_COLORS.accent });
   drawText(ctx, 'PENGUIN MAGE', CENTER, 44);
-  const frame = Math.floor(effects.time / 0.45) % 2 === 0 ? 0 : 1;
+  drawMage(ctx, effects, 'title', -2, 64, 2);
+  // 三隻怪物輪流上下飄動
   ELEMENTS.forEach((element, i) => {
-    drawSprite(ctx, { kind: 'monster', element, frame }, 262, 70 + i * 34, 2);
+    const frame = Math.floor(effects.time / 0.45 + i * 0.5) % 2 === 0 ? 0 : 1;
+    const bob = Math.round(Math.sin(effects.time * 2 + i * 2) * 3);
+    drawSprite(ctx, { kind: 'monster', element, frame }, 250 + (i % 2) * 28, 66 + i * 36 + bob, 2);
   });
 
   const rows = {
@@ -50,21 +62,22 @@ function drawMenu(ctx: CanvasRenderingContext2D, app: Readonly<App>, effects: Ef
   MENU_ROWS.forEach((row, i) => {
     const { y, text } = rows[row];
     const selected = app.menuRow === i;
-    if (selected) highlight(ctx, y, 144);
+    if (selected) highlight(ctx, y, 116);
     const color = selected ? UI_COLORS.accent : UI_COLORS.text;
     if (row !== 'speed') {
       drawText(ctx, text, CENTER, y, { color });
       return;
     }
-    drawText(ctx, text, CENTER - 40, y, { color });
+    drawText(ctx, text, CENTER - 34, y, { color });
     SPEED_ORDER.forEach((speed, j) => {
-      const x = CENTER + j * 22;
+      const x = CENTER + j * 20;
       const chosen = app.speed === speed;
       if (chosen) underline(ctx, x, y, color);
       drawText(ctx, SPEEDS[speed].label, x, y, { color: chosen ? color : UI_COLORS.textDim });
     });
   });
 
+  frameBox(ctx, CENTER - 104, 180, 208, 52);
   const hint = { color: UI_COLORS.textDim };
   drawText(ctx, '↑↓ 選擇  ←→ 調整  ENTER 開始', CENTER, 190, hint);
   drawText(ctx, '←→ 移動  ↓ 加速', CENTER, 206, hint);
@@ -74,7 +87,6 @@ function drawMenu(ctx: CanvasRenderingContext2D, app: Readonly<App>, effects: Ef
 function drawHud(ctx: CanvasRenderingContext2D, game: Game): void {
   stat(ctx, '分數', String(game.score), LEFT_PANEL, 14);
   stat(ctx, '關卡', String(game.level), LEFT_PANEL, 54);
-  drawPreview(ctx, game.next, LEFT_PANEL - 12, 110);
   stat(ctx, '速度', SPEEDS[game.speed].label, RIGHT_PANEL, 14);
   stat(ctx, '怪物', String(game.monstersLeft), RIGHT_PANEL, 54);
 }

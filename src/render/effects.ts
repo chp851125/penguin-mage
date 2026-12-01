@@ -5,6 +5,8 @@ import { getSprite } from './sprites.ts';
 
 const { cellSize: CELL, boardX: BOARD_X, boardY: BOARD_Y } = LAYOUT;
 
+/** 施法動畫每格秒數；元素珠對飛到結界頂端所需秒數 */
+export const CAST = { frame: 0.1, frames: 3, flight: 0.22 } as const;
 /** 怪物消失動畫每格秒數與格數 */
 const DEATH_FRAME = 0.15;
 const DEATH_FRAMES = 3;

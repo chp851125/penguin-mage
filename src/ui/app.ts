@@ -9,7 +9,7 @@ export type OverlayStatus = Exclude<GameStatus, 'playing'>;
 
 /** 各種遮罩畫面的選項；第二項一律為回到選單 */
 export const OVERLAY_OPTIONS: Record<OverlayStatus, readonly [string, string]> = {
-  paused: ['繼續遊戲', '回到選單'],
+  paused: ['繼續', '回到選單'],
   levelClear: ['下一關', '回到選單'],
   gameOver: ['再來一次', '回到選單'],
 };

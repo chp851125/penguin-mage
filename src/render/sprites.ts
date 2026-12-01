@@ -1,8 +1,10 @@
 import { BOARD, ELEMENT_SHADES, LAYOUT, PALETTE } from '../core/config.ts';
 import type { Element, Link } from '../core/types.ts';
 import { BEAM, CRYSTAL_CAP, GLINT, PILLAR } from './art/barrier.ts';
+import { createBackground, type Scene } from './background.ts';
 import { DEATHS, MONSTERS } from './art/monsters.ts';
 import { BURST, ORB, ORB_LINKS } from './art/orbs.ts';
+import { createMage, type MagePose } from './mageSprite.ts';
 import { createCanvas, fromRows, paint, type Palette } from './pixel.ts';
 
 /** 精靈註冊表：繪製端取得圖像的唯一入口 */
@@ -15,6 +17,8 @@ export type SpriteId =
   | { kind: 'death'; element: Element; frame: number }
   /** 結界外框，左上角位於盤面左上角往外 FRAME 的位置 */
   | { kind: 'barrier' }
+  | { kind: 'mage'; pose: MagePose; frame: number; blink: boolean }
+  | { kind: 'background'; scene: Scene }
   | { kind: 'glint' };
 
 /** 結界外框超出盤面的寬度 */
@@ -57,6 +61,10 @@ function createSprite(id: SpriteId): HTMLCanvasElement {
       return fromRows(DEATHS[id.element][id.frame], elementPalette(id.element));
     case 'barrier':
       return createBarrier();
+    case 'mage':
+      return createMage(id.pose, id.frame, id.blink);
+    case 'background':
+      return createBackground(id.scene);
     case 'glint':
       return fromRows(GLINT, { W: PALETTE.white });
   }

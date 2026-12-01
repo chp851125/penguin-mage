@@ -1,9 +1,11 @@
 import { getCell, indexOf } from '../core/board.ts';
-import { BOARD, LAYOUT, SCREEN, UI_COLORS } from '../core/config.ts';
+import { BOARD, LAYOUT, PALETTE, UI_COLORS } from '../core/config.ts';
 import type { Game } from '../core/game.ts';
 import { pairCells } from '../core/pair.ts';
 import type { Element } from '../core/types.ts';
-import type { Effects } from './effects.ts';
+import { CAST, type Effects } from './effects.ts';
+import { MAGE } from './mageSprite.ts';
+import { TWINKLES, type Scene } from './background.ts';
 import { FRAME, getSprite, type SpriteId } from './sprites.ts';
 
 const { cellSize: CELL, boardX: BOARD_X, boardY: BOARD_Y } = LAYOUT;
@@ -12,9 +14,58 @@ const BLINK = 0.08;
 /** 怪物待機動畫每格秒數 */
 const IDLE_FRAME = 0.45;
 
-export function clearScreen(ctx: CanvasRenderingContext2D): void {
-  ctx.fillStyle = UI_COLORS.background;
-  ctx.fillRect(0, 0, SCREEN.width, SCREEN.height);
+/** 遊戲中企鵝法師（畫布左上角）的位置 */
+export const MAGE_AT = { x: 23, y: 153 } as const;
+
+/** 下一對元素珠懸浮在魔法書上方的位置 */
+const PREVIEW_AT = {
+  x: MAGE_AT.x + MAGE.origin.x + MAGE.preview.x,
+  y: MAGE_AT.y + MAGE.origin.y + MAGE.preview.y,
+} as const;
+
+export function drawBackground(ctx: CanvasRenderingContext2D, scene: Scene, time: number): void {
+  drawSprite(ctx, { kind: 'background', scene }, 0, 0);
+  for (const { x, y, phase } of TWINKLES) {
+    const stage = (time + phase) % 4;
+    ctx.fillStyle = stage < 0.4 ? PALETTE.white : PALETTE.silver;
+    ctx.fillRect(x, y, 1, 1);
+    if (stage < 0.2) {
+      ctx.fillRect(x - 1, y, 3, 1);
+      ctx.fillRect(x, y - 1, 1, 3);
+    }
+  }
+}
+
+/** 依遊戲狀態與動畫時間畫出企鵝法師 */
+export function drawMage(
+  ctx: CanvasRenderingContext2D,
+  effects: Effects,
+  status: Game['status'] | 'title',
+  x: number,
+  y: number,
+  scale = 1,
+): void {
+  const { time, sinceSpawn } = effects;
+  const blink = time % 3.2 < 0.14;
+  const loop = (seconds: number) => Math.floor(time / seconds) % 2;
+  let id: SpriteId = { kind: 'mage', pose: 'idle', frame: loop(0.6), blink };
+  if (status === 'levelClear') {
+    id = { kind: 'mage', pose: 'celebrate', frame: loop(0.28), blink: false };
+  } else if (status === 'gameOver') {
+    id = { kind: 'mage', pose: 'fail', frame: loop(0.7), blink: false };
+  } else if (status === 'playing' && sinceSpawn < CAST.frame * CAST.frames) {
+    const frame = Math.floor(sinceSpawn / CAST.frame);
+    id = { kind: 'mage', pose: 'cast', frame, blink: false };
+  }
+  drawSprite(ctx, id, x, y, scale);
+}
+
+/** 浮在魔法書上方的下一對元素珠；施法飛行期間暫不顯示 */
+export function drawNextPair(ctx: CanvasRenderingContext2D, game: Game, effects: Effects): void {
+  if (game.status === 'levelClear' || game.status === 'gameOver') return;
+  if (effects.sinceSpawn < CAST.flight) return;
+  const bob = Math.round(Math.sin(effects.time * 3));
+  drawPreview(ctx, game.next, PREVIEW_AT.x, PREVIEW_AT.y + bob);
 }
 
 export function drawSprite(
@@ -66,10 +117,15 @@ export function drawBoard(ctx: CanvasRenderingContext2D, game: Game, effects: Ef
 
   if (game.active) {
     const { vertical } = game.active;
+    // 剛出現時只在畫面上從魔法書飛向結界頂端，實際位置不受影響
+    const t = Math.min(1, effects.sinceSpawn / CAST.flight);
+    const { x: spawnX, y: spawnY } = game.active;
+    const offsetX = (1 - t) * (PREVIEW_AT.x - BOARD_X - spawnX * CELL);
+    const offsetY = (1 - t) * (PREVIEW_AT.y - BOARD_Y - spawnY * CELL) - Math.sin(t * Math.PI) * 24;
     pairCells(game.active).forEach((c, i) => {
       const link = vertical ? (i === 0 ? 'up' : 'down') : i === 0 ? 'right' : 'left';
       const id: SpriteId = { kind: 'orb', element: c.element, link };
-      drawSprite(ctx, id, BOARD_X + c.x * CELL, BOARD_Y + c.y * CELL);
+      drawSprite(ctx, id, BOARD_X + c.x * CELL + offsetX, BOARD_Y + c.y * CELL + offsetY);
     });
   }
 }
