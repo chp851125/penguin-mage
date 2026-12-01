@@ -3,7 +3,11 @@ import { Game, type GameStatus } from '../core/game.ts';
 import type { Speed } from '../core/types.ts';
 import type { Command } from '../input/keyboard.ts';
 
-export const MENU_ROWS = ['level', 'speed', 'start'] as const;
+export const MENU_ROWS = ['level', 'speed', 'music', 'start'] as const;
+
+/** 背景音樂選項；最後一項為關閉 */
+export const MUSIC_OPTIONS = ['1', '2', '關閉'] as const;
+export const MUSIC_OFF = MUSIC_OPTIONS.length - 1;
 
 export type OverlayStatus = Exclude<GameStatus, 'playing'>;
 
@@ -25,13 +29,16 @@ export class App {
   menuRow = 0;
   /** 背景音樂選擇：MUSIC_OPTIONS 的索引 */
   music = 0;
+  /** M 鍵靜音（音樂與音效） */
+  muted = false;
   overlayChoice = 0;
   bestScore = 0;
   /** 過關或失敗後經過的時間，用來避免連按時誤觸結算選項 */
   private resultAge = 0;
 
   handle(command: Command): void {
-    if (!this.game) this.handleMenu(command);
+    if (command === 'mute') this.muted = !this.muted;
+    else if (!this.game) this.handleMenu(command);
     else if (this.game.status === 'playing') this.handlePlaying(this.game, command);
     else this.handleOverlay(this.game, this.game.status, command);
   }
@@ -74,6 +81,8 @@ export class App {
     } else if (row === 'speed') {
       const index = SPEED_ORDER.indexOf(this.speed) + step;
       this.speed = SPEED_ORDER[clamp(index, 0, SPEED_ORDER.length - 1)];
+    } else if (row === 'music') {
+      this.music = clamp(this.music + step, 0, MUSIC_OFF);
     }
   }
 

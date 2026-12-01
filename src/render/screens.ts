@@ -1,6 +1,12 @@
 import { ELEMENTS, SCREEN, SPEEDS, SPEED_ORDER, TIMING, UI_COLORS } from '../core/config.ts';
 import type { Game } from '../core/game.ts';
-import { MENU_ROWS, OVERLAY_OPTIONS, type App, type OverlayStatus } from '../ui/app.ts';
+import {
+  MENU_ROWS,
+  MUSIC_OPTIONS,
+  OVERLAY_OPTIONS,
+  type App,
+  type OverlayStatus,
+} from '../ui/app.ts';
 import type { Effects } from './effects.ts';
 import {
   MAGE_AT,
@@ -10,7 +16,7 @@ import {
   drawNextPair,
   drawSprite,
 } from './renderer.ts';
-import { drawText } from './text.ts';
+import { drawText, textWidth } from './text.ts';
 
 const CENTER = SCREEN.width / 2;
 const LEFT_PANEL = 52;
@@ -24,6 +30,11 @@ const OVERLAY_TITLES: Record<OverlayStatus, string> = {
 
 /** 依目前狀態繪製整個畫面；只讀取狀態，不做任何修改 */
 export function drawApp(ctx: CanvasRenderingContext2D, app: Readonly<App>, effects: Effects): void {
+  drawScreen(ctx, app, effects);
+  if (app.muted) drawText(ctx, '靜音', SCREEN.width - 4, 232, { align: 'right' });
+}
+
+function drawScreen(ctx: CanvasRenderingContext2D, app: Readonly<App>, effects: Effects): void {
   const game = app.game;
   drawBackground(ctx, game ? 'game' : 'title', effects.time);
   if (!game) {
@@ -55,33 +66,41 @@ function drawMenu(ctx: CanvasRenderingContext2D, app: Readonly<App>, effects: Ef
   });
 
   const rows = {
-    level: { y: 82, text: `起始關卡  ◀ ${app.startLevel} ▶` },
-    speed: { y: 104, text: '速度' },
-    start: { y: 134, text: '開始' },
+    level: { y: 74, text: `起始關卡  ◀ ${app.startLevel} ▶` },
+    speed: { y: 96, text: '速度' },
+    music: { y: 118, text: '音樂' },
+    start: { y: 146, text: '開始' },
+  };
+  /** 一列中的並排選項，選中的加底線 */
+  const choices = (labels: readonly string[], chosen: number, y: number, color: string) => {
+    labels.forEach((label, i) => {
+      const x = CENTER - 6 + i * 21 + (i === 2 && label.length > 1 ? 5 : 0);
+      if (i === chosen) underline(ctx, x, y, textWidth(label), color);
+      drawText(ctx, label, x, y, { color: i === chosen ? color : UI_COLORS.textDim });
+    });
   };
   MENU_ROWS.forEach((row, i) => {
     const { y, text } = rows[row];
     const selected = app.menuRow === i;
     if (selected) highlight(ctx, y, 116);
     const color = selected ? UI_COLORS.accent : UI_COLORS.text;
-    if (row !== 'speed') {
+    if (row === 'level' || row === 'start') {
       drawText(ctx, text, CENTER, y, { color });
       return;
     }
-    drawText(ctx, text, CENTER - 34, y, { color });
-    SPEED_ORDER.forEach((speed, j) => {
-      const x = CENTER + j * 20;
-      const chosen = app.speed === speed;
-      if (chosen) underline(ctx, x, y, color);
-      drawText(ctx, SPEEDS[speed].label, x, y, { color: chosen ? color : UI_COLORS.textDim });
-    });
+    drawText(ctx, text, CENTER - 36, y, { color });
+    if (row === 'music') choices(MUSIC_OPTIONS, app.music, y, color);
+    else {
+      const labels = SPEED_ORDER.map((speed) => SPEEDS[speed].label);
+      choices(labels, SPEED_ORDER.indexOf(app.speed), y, color);
+    }
   });
 
   frameBox(ctx, CENTER - 104, 180, 208, 52);
   const hint = { color: UI_COLORS.textDim };
   drawText(ctx, '↑↓ 選擇  ←→ 調整  ENTER 開始', CENTER, 190, hint);
   drawText(ctx, '←→ 移動  ↓ 加速', CENTER, 206, hint);
-  drawText(ctx, 'Z/X 旋轉  P/ESC 暫停', CENTER, 222, hint);
+  drawText(ctx, 'Z/X 旋轉  P/ESC 暫停  M 靜音', CENTER, 222, hint);
 }
 
 function drawHud(ctx: CanvasRenderingContext2D, game: Game): void {
@@ -146,9 +165,15 @@ function highlight(ctx: CanvasRenderingContext2D, centerY: number, width: number
   frameBox(ctx, CENTER - width / 2, centerY - 9, width, 19);
 }
 
-function underline(ctx: CanvasRenderingContext2D, x: number, y: number, color: string): void {
+function underline(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  width: number,
+  color: string,
+): void {
   ctx.fillStyle = color;
-  ctx.fillRect(x - 6, y + 7, 12, 1);
+  ctx.fillRect(Math.round(x - width / 2), y + 7, width, 1);
 }
 
 function stat(

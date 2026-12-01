@@ -1,7 +1,7 @@
 import { INPUT } from '../core/config.ts';
 
 export type Command =
-  'left' | 'right' | 'up' | 'down' | 'rotateCcw' | 'rotateCw' | 'pause' | 'confirm';
+  'left' | 'right' | 'up' | 'down' | 'rotateCcw' | 'rotateCw' | 'pause' | 'confirm' | 'mute';
 
 const KEYS: Record<string, Command> = {
   ArrowLeft: 'left',
@@ -10,6 +10,7 @@ const KEYS: Record<string, Command> = {
   ArrowDown: 'down',
   KeyZ: 'rotateCcw',
   KeyX: 'rotateCw',
+  KeyM: 'mute',
   KeyP: 'pause',
   Escape: 'pause',
   Enter: 'confirm',
