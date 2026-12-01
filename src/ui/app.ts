@@ -23,6 +23,8 @@ export class App {
   startLevel: number = LEVEL.minStart;
   speed: Speed = 'medium';
   menuRow = 0;
+  /** 背景音樂選擇：MUSIC_OPTIONS 的索引 */
+  music = 0;
   overlayChoice = 0;
   bestScore = 0;
   /** 過關或失敗後經過的時間，用來避免連按時誤觸結算選項 */

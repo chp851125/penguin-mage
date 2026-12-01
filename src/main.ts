@@ -1,17 +1,32 @@
 import { LOOP } from './core/config.ts';
 import { Keyboard } from './input/keyboard.ts';
+import { Effects } from './render/effects.ts';
 import { drawApp } from './render/screens.ts';
 import { fitCanvas } from './render/viewport.ts';
 import './style.css';
 import { App } from './ui/app.ts';
+import { EventWatcher } from './ui/events.ts';
 
 const canvas = document.querySelector<HTMLCanvasElement>('#screen')!;
 const ctx = canvas.getContext('2d')!;
 const app = new App();
+const effects = new Effects();
+const watcher = new EventWatcher();
 const keyboard = new Keyboard(window, {
-  command: (command) => app.handle(command),
-  blur: () => app.pause(),
+  command: (command) => {
+    app.handle(command);
+    dispatch();
+  },
+  blur: () => {
+    app.pause();
+    dispatch();
+  },
 });
+
+/** 把剛發生的事件交給畫面特效 */
+function dispatch() {
+  for (const event of watcher.poll(app)) effects.handle(event);
+}
 
 let last = performance.now();
 let pending = 0;
@@ -23,13 +38,17 @@ function frame(now: number) {
   while (pending >= LOOP.step) {
     keyboard.update(LOOP.step);
     app.update(LOOP.step, keyboard.isDown('down'));
+    dispatch();
+    // 暫停時畫面特效一起凍結
+    if (app.game?.status !== 'paused') effects.update(LOOP.step);
     pending -= LOOP.step;
   }
   fitCanvas(canvas, ctx);
-  drawApp(ctx, app);
+  drawApp(ctx, app, effects);
   requestAnimationFrame(frame);
 }
 
+dispatch();
 requestAnimationFrame(frame);
 
 // 開發時熱更新：停掉舊的監聽，改以整頁重新載入避免迴圈重複
